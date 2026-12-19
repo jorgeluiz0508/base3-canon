@@ -37,6 +37,8 @@ Este é o procedimento que o Roteiro do Ensaio chama de "verificador de terceiro
 
 As implementações de referência estão publicadas para que você possa **comparar depois**, se divergir — não para serem copiadas.
 
+**Sobre o gabarito (`vetores/hashes-esperados.json`):** ele existe para você conferir a sua saída. Se você **não tem ambiente de execução** quando escreve o código, não o abra: você não poderia conferir mesmo, e abri-lo só enfraqueceria a declaração de independência. Nesse caso, entregue o código com a tabela em branco e a declaração dizendo que a conferência será feita na execução — foi o que fez o laudo LAU-GO-2026-12-19-01, e a escolha está correta.
+
 ### O que você precisa ter em mãos
 
 | Arquivo | Para quê |
@@ -115,7 +117,7 @@ A entrada traz as folhas já com `hashEvento` e `correlationId`. Você aplica o 
 
 **2. Escolha uma linguagem que não seja TypeScript nem Python**, se puder. Uma terceira linguagem é o que mais agrega: prova que a especificação não depende de peculiaridade de runtime.
 
-**3. Implemente estas seis funções:**
+**3. Implemente estas seis funções** (o pedido original dizia "sete" e listava seis — a contagem correta é seis; achado 3 de LAU-GO-2026-12-19-01):
 
 | Função | Seção da spec | O que faz |
 |---|---|---|
@@ -148,7 +150,7 @@ A entrada traz as folhas já com `hashEvento` e `correlationId`. Você aplica o 
 
 | Sintoma | Causa provável | Cláusula |
 |---|---|---|
-| **V03 com hash diferente, e só ele** | **Texto serializado com aspas, ou valor passado por `float64`** | **§3.2 e o contrato do harness** |
+| **V03 com hash diferente, e só ele** | **Texto serializado com aspas, ou valor passado por `float64`** | **§3.2, §3.3 e o contrato do harness** |
 | **V10 diverge e os demais passam** | **`versaoBiblioteca` omitida do envelope** | **§8.2** |
 | V05a e V05b com hashes diferentes | Sem normalização NFC, ou normalização depois do escape | §4.1 |
 | V06 com hash diferente | Emoji escapado como `\ud83d\ude00` em vez de nativo | §4.3 |
