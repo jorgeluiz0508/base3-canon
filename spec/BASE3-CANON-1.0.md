@@ -1,7 +1,8 @@
 # Especificação de Serialização Canônica — Arranjo BASE 3
 
 **Versão do formato:** `BASE3-CANON-1.0`
-**Revisão editorial:** `1.0.1` — 19 de dezembro de 2026. Corrige duas omissões de clareza (§3.3 e §11) apontadas em LAU-GO-2026-12-19-01. **Nenhum vetor muda de valor e nenhum hash é afetado**: `BASE3-CANON-1.0` continua sendo a versão do formato, e a versão que entra no envelope permanece `"BASE3-CANON-1.0"`.
+**Revisão editorial:** `2` — 19 de dezembro de 2026. **Corrige um defeito de dado, não só de redação:** o vetor **V11 estava com o hash da folha crua**, contra o §9.5, que manda duplicar a folha única. O hash de V11 muda de `bdce22c5…` para `c7f3d2ec…`, e as duas implementações de referência foram corrigidas — elas tinham o mesmo defeito, porque o laço não roda com uma folha e a função devolvia a folha sem combinar. Também explicita o §5.2, que exige rejeitar chave duplicada **na leitura do JSON** e não na serialização. A versão do formato continua `BASE3-CANON-1.0`, porque **nenhum vetor muda de entrada** e o valor corrigido é o que o contrato sempre exigiu — o que estava errado era o gabarito.
+**Revisão anterior:** `1.0.1` — corrigiu duas omissões de clareza (§3.3 e §11) apontadas em LAU-GO-2026-12-19-01.
 **Padrão ratificado:** JSON Canonicalization Scheme — RFC 8785
 **Data do congelamento:** 19 de dezembro de 2026
 **Fundamento:** Ata de Ratificação ATA-RFC8785-2026-12-19-01, seção 8, obrigações 1 e 2
@@ -132,6 +133,14 @@ A ordenação é **por unidade de código**, não por localidade. `Intl.Collator
 ### 5.2 Duplicidade de chave
 
 Chave repetida no mesmo objeto é **erro de entrada**. A implementação deve rejeitar, não escolher a primeira nem a última.
+
+**Onde a rejeição acontece.** Este é o ponto onde implementações corretas deixam de ser conformes sem perceber: a duplicidade só pode ser detectada **na leitura do JSON**, e não na serialização. Quem decodifica para mapa de chaves — que é o caminho natural em toda linguagem — **perde a duplicata antes de qualquer verificação**, porque o decodificador padrão sobrescreve a chave repetida. Uma guarda escrita na função de serialização nunca dispara.
+
+A implementação conforme lê o JSON em **nível de token**, ou com um gancho de pares, e **recusa** o objeto no momento em que encontra a segunda ocorrência da mesma chave. Vale para objeto aninhado, não só para a raiz.
+
+> **Nota de revisão 2 — o §5.2 exige tratamento na leitura.** Registra-se o achado declarado em `Fonte_canonico_go_BASE3_v1.0.docx`, limitação conhecida: aquela implementação decodifica para mapa e **não** rejeita duplicidade, porque o decodificador padrão de Go sobrescreve. O mesmo valia para as implementações de referência em TypeScript e Python deste repositório, e foi corrigido nas duas.
+>
+> **Nenhum dos quinze vetores tem chave duplicada**, e por isso o ensaio não é afetado — mas um vetor que a tivesse revelaria a divergência, e é por isso que a regra precisa estar escrita. Se se quiser tornar a conformidade verificável, o caminho é acrescentar um **V14** com chave duplicada, cuja saída exigida é **recusa**, e não hash. Isso é vetor novo, em versão nova do formato, e não correção desta.
 
 ### 5.3 Chaves com valor ausente — **nulo não é ausente**
 
@@ -348,7 +357,7 @@ Requisitos satisfeitos por esta entrada: valor com centavos não nulos (62000), 
 | **V08** | Lista vazia × chave ausente | `{"a": [], "b": 1}` e `{"b": 1}` | **Hashes distintos** |
 | **V09** | Objeto aninhado | `{"x": {"b": 1, "a": 2}}` | Ordem interna também determinística |
 | **V10** | Operação de referência | §10 | Hash de referência do sistema |
-| **V11** | Merkle com uma folha | Uma folha | Duplicação aplicada |
+| **V11** | Merkle com uma folha | Uma folha | Duplicação aplicada — **não a folha crua** |
 | **V12** | Merkle com três folhas | Três folhas | Duplicação da última, **não promoção** |
 | **V13** | Merkle com quatro folhas | Quatro folhas | Hash idêntico nas duas |
 
@@ -387,4 +396,4 @@ Se duas implementações divergirem, aplica-se o §8 do Roteiro do Ensaio: ident
 
 ---
 
-**Fim da especificação. Versão BASE3-CANON-1.0, revisão editorial 1.0.1, congelada em 19 de dezembro de 2026.**
+**Fim da especificação. Versão BASE3-CANON-1.0, revisão editorial 2, congelada em 19 de dezembro de 2026.**
