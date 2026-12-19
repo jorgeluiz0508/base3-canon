@@ -123,8 +123,8 @@ function serializarValor(v) {
   if (t === 'object') {
     const obj = v
     const chaves = Object.keys(obj)
-    // §5.2 — chave duplicada é erro de entrada. Object.keys já deduplica na
-    // origem JS, então a verificação é feita na leitura do documento de teste.
+    // §5.2 — a rejeição de chave duplicada acontece na LEITURA do JSON, e não
+    // aqui: JSON.parse já sobrescreveu a duplicata antes desta função rodar.
     chaves.sort(compararChavesUTF16)
     const partes = []
     for (const k of chaves) {
@@ -135,6 +135,84 @@ function serializarValor(v) {
     return '{' + partes.join(',') + '}'
   }
   throw new ErroSerializacao('tipo não suportado: ' + t)
+}
+
+/**
+ * §5.2 — carrega JSON REJEITANDO chave duplicada no mesmo objeto.
+ * JSON.parse sobrescreve silenciosamente, então a duplicata é detectada
+ * antes: contamos as ocorrências de cada chave no texto por um parser
+ * mínimo de tokens de chave, em profundidade.
+ */
+export function carregarJsonEstrito(texto) {
+  // Varredura de tokens: identifica chaves de objeto e a profundidade,
+  // e recusa a repetição dentro do mesmo objeto.
+  const pilhas = [new Set()]
+  let i = 0
+  let esperandoChave = false
+  let profundidade = 0
+
+  while (i < texto.length) {
+    const c = texto[i]
+    if (c === '"') {
+      // Lê a string inteira, respeitando escapes.
+      let j = i + 1
+      let bruta = ''
+      while (j < texto.length && texto[j] !== '"') {
+        if (texto[j] === '\\') {
+          bruta += texto[j] + texto[j + 1]
+          j += 2
+        } else {
+          bruta += texto[j]
+          j++
+        }
+      }
+      if (esperandoChave) {
+        const chave = JSON.parse('"' + bruta + '"')
+        if (pilhas[profundidade].has(chave)) {
+          throw new ErroSerializacao(
+            'chave duplicada no mesmo objeto (§5.2): ' + JSON.stringify(chave),
+          )
+        }
+        pilhas[profundidade].add(chave)
+        esperandoChave = false
+      }
+      i = j + 1
+      continue
+    }
+    if (c === '{') {
+      profundidade++
+      pilhas[profundidade] = new Set()
+      esperandoChave = true
+      i++
+      continue
+    }
+    if (c === '}') {
+      pilhas[profundidade] = undefined
+      profundidade--
+      esperandoChave = false
+      i++
+      continue
+    }
+    if (c === ':' || c === ',') {
+      // Depois de ':' vem valor; depois de ',' em objeto pode vir chave.
+      esperandoChave = false
+      i++
+      continue
+    }
+    if (c === '[' || c === ']' || c === ' ' || c === '\n' || c === '\r' || c === '\t') {
+      i++
+      continue
+    }
+    // Início de valor: número, booleano ou null.
+    if (c === '-' || (c >= '0' && c <= '9') || c === 't' || c === 'f' || c === 'n') {
+      esperandoChave = false
+      i++
+      continue
+    }
+    i++
+  }
+
+  return JSON.parse(texto)
 }
 
 /** Serialização canônica de um valor (§2 a §6). */
@@ -193,6 +271,12 @@ export function raizMerkle(folhas) {
   }
   const ordenadas = [...folhas].sort((a, b) => a.sequencia - b.sequencia)
   let nivel = ordenadas.map((f) => hashDaFolha(f.hashEvento, f.correlationId))
+  // §9.5 — com UMA folha, a raiz é o nó da duplicação dela consigo mesma,
+  // e NÃO a folha crua. Sem esta linha o laço abaixo não roda e devolve a
+  // folha, que é o erro que a revisão 2 corrige.
+  if (nivel.length === 1) {
+    return hashDoNo(nivel[0], nivel[0])
+  }
   while (nivel.length > 1) {
     const proximo = []
     for (let i = 0; i < nivel.length; i += 2) {
