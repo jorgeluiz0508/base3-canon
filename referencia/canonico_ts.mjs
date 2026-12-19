@@ -139,76 +139,112 @@ function serializarValor(v) {
 
 /**
  * §5.2 — carrega JSON REJEITANDO chave duplicada no mesmo objeto.
- * JSON.parse sobrescreve silenciosamente, então a duplicata é detectada
- * antes: contamos as ocorrências de cada chave no texto por um parser
- * mínimo de tokens de chave, em profundidade.
+ *
+ * JSON.parse sobrescreve silenciosamente, e a duplicata desaparece antes de
+ * qualquer verificação na serialização. Por isso a rejeição acontece AQUI:
+ * o texto é varrido caractere por caractere, com estado explícito de contexto
+ * (objeto ou lista) e de posição (esperando chave ou valor), sem heurística.
  */
 export function carregarJsonEstrito(texto) {
-  // Varredura de tokens: identifica chaves de objeto e a profundidade,
-  // e recusa a repetição dentro do mesmo objeto.
-  const pilhas = [new Set()]
+  const contexto = [] // 'obj' ou 'arr'
+  const chavesVistas = [] // um Set por objeto aberto
   let i = 0
-  let esperandoChave = false
-  let profundidade = 0
+
+  const estaEmObjeto = () => contexto.length > 0 && contexto[contexto.length - 1] === 'obj'
+  // Depois de '{' ou de ',' em objeto, espera-se chave.
+  // Depois de ',' em lista, ou de ':', espera-se valor.
+  let esperaChave = false
 
   while (i < texto.length) {
     const c = texto[i]
+
+    if (c === ' ' || c === '\n' || c === '\r' || c === '\t') {
+      i++
+      continue
+    }
+
+    if (c === '{') {
+      contexto.push('obj')
+      chavesVistas.push(new Set())
+      esperaChave = true
+      i++
+      continue
+    }
+
+    if (c === '[') {
+      contexto.push('arr')
+      chavesVistas.push(null)
+      esperaChave = false
+      i++
+      continue
+    }
+
+    if (c === '}') {
+      contexto.pop()
+      chavesVistas.pop()
+      esperaChave = false
+      i++
+      continue
+    }
+
+    if (c === ']') {
+      contexto.pop()
+      chavesVistas.pop()
+      esperaChave = false
+      i++
+      continue
+    }
+
+    if (c === ':') {
+      esperaChave = false
+      i++
+      continue
+    }
+
+    if (c === ',') {
+      // Em objeto, depois da vírgula vem CHAVE. Em lista, vem VALOR.
+      esperaChave = estaEmObjeto()
+      i++
+      continue
+    }
+
     if (c === '"') {
-      // Lê a string inteira, respeitando escapes.
+      // Lê a cadeia inteira respeitando escapes.
       let j = i + 1
       let bruta = ''
-      while (j < texto.length && texto[j] !== '"') {
-        if (texto[j] === '\\') {
-          bruta += texto[j] + texto[j + 1]
+      while (j < texto.length) {
+        const d = texto[j]
+        if (d === '\\') {
+          bruta += d + texto[j + 1]
           j += 2
-        } else {
-          bruta += texto[j]
-          j++
+          continue
         }
+        if (d === '"') break
+        bruta += d
+        j++
       }
-      if (esperandoChave) {
+      if (esperaChave && estaEmObjeto()) {
         const chave = JSON.parse('"' + bruta + '"')
-        if (pilhas[profundidade].has(chave)) {
+        const visto = chavesVistas[chavesVistas.length - 1]
+        if (visto.has(chave)) {
           throw new ErroSerializacao(
             'chave duplicada no mesmo objeto (§5.2): ' + JSON.stringify(chave),
           )
         }
-        pilhas[profundidade].add(chave)
-        esperandoChave = false
+        visto.add(chave)
+        esperaChave = false
       }
       i = j + 1
       continue
     }
-    if (c === '{') {
-      profundidade++
-      pilhas[profundidade] = new Set()
-      esperandoChave = true
-      i++
-      continue
-    }
-    if (c === '}') {
-      pilhas[profundidade] = undefined
-      profundidade--
-      esperandoChave = false
-      i++
-      continue
-    }
-    if (c === ':' || c === ',') {
-      // Depois de ':' vem valor; depois de ',' em objeto pode vir chave.
-      esperandoChave = false
-      i++
-      continue
-    }
-    if (c === '[' || c === ']' || c === ' ' || c === '\n' || c === '\r' || c === '\t') {
-      i++
-      continue
-    }
-    // Início de valor: número, booleano ou null.
+
+    // Números, true, false, null: valor simples.
     if (c === '-' || (c >= '0' && c <= '9') || c === 't' || c === 'f' || c === 'n') {
-      esperandoChave = false
+      esperaChave = false
       i++
       continue
     }
+
     i++
   }
 
