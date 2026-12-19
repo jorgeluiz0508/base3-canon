@@ -1,7 +1,7 @@
 {
   "versaoFormato": "BASE3-CANON-1.0",
   "padrao": "RFC 8785 (JCS)",
-  "geradoPor": "Ensaio M0 — implementações independentes A (TypeScript) e B (Python)",
+  "geradoPor": "Ensaio M0 — implementações independentes A (TypeScript) e B (Python), revisão 2",
   "data": "2026-12-19",
   "hashEsperado": {
     "V01": "fe7ef3f7a7863a9af4619a7469c890e69019c989c6704cae7f462992576c5f36",
@@ -16,7 +16,7 @@
     "V08b": "eb8ed3ccb5023093b56f490a46501e88d09736687e609fdbc1c71b3df8b9ccd3",
     "V09": "e48f5759c93fe08431dff6d35fb1b779765ce9bcd5c700b395607717cce05435",
     "V10": "dc67e745363a9c61b01ed8ab64da84e71983ee8ad69ca20d161606ab3cca2457",
-    "V11": "bdce22c5a37246dad7ef2c5a9e9a7c31b4de0a25ab5187053f36af65cdc14f0f",
+    "V11": "c7f3d2ec2476fb923352b9937d1b1673f7d4a576ad0182e41f9dc7477579f494",
     "V12": "5332d7e145435b6e196e207576b95f27508f4b186aca3023851f937c1c252ceb",
     "V13": "0660b3d09b7e76ad301a663a9cccba8c9a72b2846fa32504e2b7af8c8ee27a3d"
   }
