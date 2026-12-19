@@ -26,6 +26,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "referencia"))
 
 from canonico_py import (  # noqa: E402
+    carregar_json_estrito,
     canonicalizar,
     hash_do_evento,
     raiz_merkle,
@@ -68,7 +69,7 @@ def calcular(vetor):
 
 def main():
     with open(os.path.join(AQUI, "..", "vetores", "vetores-m0.json"), encoding="utf-8") as f:
-        doc = json.load(f)
+        doc = carregar_json_estrito(f.read())  # §5.2: rejeita chave duplicada
     with open(
         os.path.join(AQUI, "..", "vetores", "hashes-esperados.json"), encoding="utf-8"
     ) as f:
