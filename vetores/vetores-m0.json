@@ -1,0 +1,137 @@
+{
+  "_nota": "Vetores do ensaio M0 — BASE3-CANON-1.0. Definidos aqui, em JSON puro, e lidos pelas duas implementações. Nenhuma implementação gera vetor.",
+  "versaoFormato": "BASE3-CANON-1.0",
+  "vetores": [
+    {
+      "id": "V01",
+      "descricao": "Inteiro com centavos não nulos",
+      "tipo": "canonico",
+      "entrada": { "valor": 123456 }
+    },
+    {
+      "id": "V02",
+      "descricao": "Inteiro com zero final (R$ 1.200,00)",
+      "tipo": "canonico",
+      "entrada": { "valor": 120000 }
+    },
+    {
+      "id": "V03",
+      "descricao": "Acima do limite seguro do IEEE-754 — inteiro textual exato",
+      "tipo": "canonico_bigint",
+      "entrada": { "valor": "9007199254740993" }
+    },
+    {
+      "id": "V04",
+      "descricao": "Instante em UTC com fração, sem conversão de fuso",
+      "tipo": "canonico",
+      "entrada": { "ts": "2026-12-19T13:45:30.000Z" }
+    },
+    {
+      "id": "V05a",
+      "descricao": "Acento em forma composta (NFC)",
+      "tipo": "canonico",
+      "entrada": { "t": "caf\u00e9" }
+    },
+    {
+      "id": "V05b",
+      "descricao": "Acento em forma decomposta (NFD) — deve produzir MESMO hash que V05a",
+      "tipo": "canonico",
+      "entrada": { "t": "cafe\u0301" }
+    },
+    {
+      "id": "V06",
+      "descricao": "Caractere fora do plano básico (emoji), sem escape \\uXXXX",
+      "tipo": "canonico",
+      "entrada": { "e": "\ud83d\ude00" }
+    },
+    {
+      "id": "V07",
+      "descricao": "Identificador como texto com zero à esquerda",
+      "tipo": "canonico",
+      "entrada": { "id": "0123456789" }
+    },
+    {
+      "id": "V08a",
+      "descricao": "Lista vazia presente",
+      "tipo": "canonico",
+      "entrada": { "a": [], "b": 1 }
+    },
+    {
+      "id": "V08b",
+      "descricao": "Chave ausente — deve ter hash DISTINTO de V08a",
+      "tipo": "canonico",
+      "entrada": { "b": 1 }
+    },
+    {
+      "id": "V09",
+      "descricao": "Objeto aninhado com ordem interna determinística",
+      "tipo": "canonico",
+      "entrada": { "x": { "b": 1, "a": 2 } }
+    },
+    {
+      "id": "V10",
+      "descricao": "Operação de referência — todos os casos de borda em uma entrada",
+      "tipo": "evento",
+      "entrada": {
+        "correlationId": "CCB-2026-0471",
+        "hashAnterior": "0000000000000000000000000000000000000000000000000000000000000000",
+        "hashPessoal": "3f2a1b8c9d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8",
+        "sequencia": 1,
+        "registroCanonico": {
+          "chaveIdempotencia": "ass:CCB-2026-0471:as_7f3a91",
+          "contratoNumero": "CCB-2026-0471",
+          "dataReferencia": "2026-12-19",
+          "estadoAnterior": "AGUARDANDO_ASSINATURA",
+          "estadoPosterior": "ASSINADA",
+          "eventoNome": "ASSINATURA_VALIDADA",
+          "membroAtestador": "Supermercado Aurora Ltda",
+          "membroId": "0123456789",
+          "objetoAninhado": { "campo": "valor", "nivel": 2 },
+          "objetoAninhadoVazio": {},
+          "origem": "APP_CONSUMIDOR",
+          "quantidadeParcelas": 4,
+          "textoComAcento": "caf\u00e9",
+          "textoComEmoji": "\ud83d\ude00",
+          "timestampUtc": "2026-12-19T13:45:30.000Z",
+          "totalComprometidoCentavos": 69316,
+          "valorCentavos": 62000,
+          "version": "1.0"
+        }
+      }
+    },
+    {
+      "id": "V11",
+      "descricao": "Merkle com uma folha — duplicação aplicada, não folha crua",
+      "tipo": "merkle",
+      "folhas": [
+        { "sequencia": 1, "hashEvento": "1111111111111111111111111111111111111111111111111111111111111111", "correlationId": "CCB-2026-0001" }
+      ]
+    },
+    {
+      "id": "V12",
+      "descricao": "Merkle com três folhas — duplicação da última, nunca promoção",
+      "tipo": "merkle",
+      "folhas": [
+        { "sequencia": 1, "hashEvento": "1111111111111111111111111111111111111111111111111111111111111111", "correlationId": "CCB-2026-0001" },
+        { "sequencia": 2, "hashEvento": "2222222222222222222222222222222222222222222222222222222222222222", "correlationId": "CCB-2026-0002" },
+        { "sequencia": 3, "hashEvento": "3333333333333333333333333333333333333333333333333333333333333333", "correlationId": "CCB-2026-0003" }
+      ]
+    },
+    {
+      "id": "V13",
+      "descricao": "Merkle com quatro folhas — par",
+      "tipo": "merkle",
+      "folhas": [
+        { "sequencia": 1, "hashEvento": "1111111111111111111111111111111111111111111111111111111111111111", "correlationId": "CCB-2026-0001" },
+        { "sequencia": 2, "hashEvento": "2222222222222222222222222222222222222222222222222222222222222222", "correlationId": "CCB-2026-0002" },
+        { "sequencia": 3, "hashEvento": "3333333333333333333333333333333333333333333333333333333333333333", "correlationId": "CCB-2026-0003" },
+        { "sequencia": 4, "hashEvento": "4444444444444444444444444444444444444444444444444444444444444444", "correlationId": "CCB-2026-0004" }
+      ]
+    }
+  ],
+  "relacoes": [
+    { "tipo": "distintos", "a": "V01", "b": "V02", "motivo": "V02 tem centavos zerados e valor diferente; hash deve diferir" },
+    { "tipo": "iguais", "a": "V05a", "b": "V05b", "motivo": "NFC: composto e decomposto normalizam para o mesmo" },
+    { "tipo": "distintos", "a": "V08a", "b": "V08b", "motivo": "lista vazia presente difere de chave ausente" }
+  ]
+}
