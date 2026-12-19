@@ -11,7 +11,7 @@ Versão da biblioteca de referência (entra no hash): 1.0.0
 """
 
 import hashlib
-import re
+import json
 import unicodedata
 from decimal import Decimal
 
@@ -108,7 +108,8 @@ def _chave_utf16(chave):
 def _serializar_objeto(obj):
     chaves = list(obj.keys())
     # §5.2 — chave duplicada é erro de entrada. Em dict Python isso já não
-    # acontece; a verificação é feita na leitura do documento de teste.
+    # acontece; a rejeição tem de ser feita na LEITURA do JSON, e é o que
+    # carregar_json_estrito faz.
     if len(set(chaves)) != len(chaves):
         raise ErroSerializacao("chave duplicada no mesmo objeto (§5.2)")
     chaves.sort(key=_chave_utf16)
@@ -136,6 +137,27 @@ def _serializar_valor(v):
     if isinstance(v, dict):
         return _serializar_objeto(v)
     raise ErroSerializacao("tipo não suportado: %r" % (type(v),))
+
+
+def carregar_json_estrito(texto):
+    """
+    §5.2 — carrega JSON REJEITANDO chave duplicada no mesmo objeto.
+
+    O load padrão do Python sobrescreve silenciosamente, e a verificação que
+    está em _serializar_objeto nunca dispara porque o dict já chegou limpo.
+    A rejeição tem de acontecer na leitura, e é o que este carregador faz.
+    """
+    def sem_duplicata(pares):
+        vistos = set()
+        for k, _ in pares:
+            if k in vistos:
+                raise ErroSerializacao(
+                    "chave duplicada no mesmo objeto (§5.2): %r" % (k,)
+                )
+            vistos.add(k)
+        return dict(pares)
+
+    return json.loads(texto, object_pairs_hook=sem_duplicata)
 
 
 def canonicalizar(v):
@@ -193,6 +215,11 @@ def raiz_merkle(folhas):
         raise ErroSerializacao("conjunto vazio não produz raiz (§9.6)")
     ordenadas = sorted(folhas, key=lambda f: f["sequencia"])
     nivel = [hash_da_folha(f["hashEvento"], f["correlationId"]) for f in ordenadas]
+    # §9.5 — com UMA folha, a raiz é o nó da duplicação dela consigo mesma,
+    # e NÃO a folha crua. Sem esta linha o laço abaixo não roda e devolve a
+    # folha, que é o erro que a revisão 2 corrige.
+    if len(nivel) == 1:
+        return hash_do_no(nivel[0], nivel[0])
     while len(nivel) > 1:
         proximo = []
         i = 0
