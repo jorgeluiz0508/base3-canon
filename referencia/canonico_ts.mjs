@@ -208,3 +208,5 @@ export function raizMerkle(folhas) {
   // §9.5 — com uma folha, a raiz é o nó da duplicação, não a folha crua.
   return nivel[0]
 }
+
+export { ErroSerializacao, LIMITE_SEGURO }
