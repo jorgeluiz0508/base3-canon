@@ -1,6 +1,7 @@
 # Especificação de Serialização Canônica — Arranjo BASE 3
 
 **Versão do formato:** `BASE3-CANON-1.0`
+**Revisão editorial:** `1.0.1` — 19 de dezembro de 2026. Corrige duas omissões de clareza (§3.3 e §11) apontadas em LAU-GO-2026-12-19-01. **Nenhum vetor muda de valor e nenhum hash é afetado**: `BASE3-CANON-1.0` continua sendo a versão do formato, e a versão que entra no envelope permanece `"BASE3-CANON-1.0"`.
 **Padrão ratificado:** JSON Canonicalization Scheme — RFC 8785
 **Data do congelamento:** 19 de dezembro de 2026
 **Fundamento:** Ata de Ratificação ATA-RFC8785-2026-12-19-01, seção 8, obrigações 1 e 2
@@ -73,8 +74,13 @@ Em termos práticos: R$ 90.071.992.547.409,91 são `9007199254740991` centavos, 
 A implementação **deve** rejeitar, com erro, e não serializar:
 
 - `NaN`, `Infinity`, `-Infinity`;
-- qualquer valor fracionário;
-- inteiro fora do intervalo representável.
+- qualquer valor fracionário.
+
+**Sobre inteiro grande.** A implementação **não** rejeita inteiro acima do limite seguro: ela o serializa com exatidão, desde que receba o valor como inteiro exato (§3.2). O que ela rejeita é a **entrada em ponto flutuante** que já perdeu precisão antes de chegar — porque nesse caso o valor recebido não é o valor pretendido. A distinção entre os dois casos é o objeto da nota abaixo.
+
+> **Nota de revisão 1.0.1 — a tensão do §3.2, resolvida.** A redação original desta cláusula mandava rejeitar "inteiro fora do intervalo representável" e, ao mesmo tempo, o §3.2 mandava serializar com exatidão o inteiro acima do limite. As duas regras, lidas isoladamente, apontam para lados opostos no vetor V03, e um implementador poderia concluir que deve **rejeitar** V03 — quando o contrato exige que ele **serialize**. A regra correta, agora explícita: **o domínio aceita inteiro de qualquer magnitude; o que ele não aceita é valor que chegou por tipo com perda de precisão.** Em termos práticos, a implementação rejeita `float64` acima do limite e aceita `big.Int`, `json.Number` inteiro, ou inteiro de precisão arbitrária da linguagem.
+>
+> Achado registrado por LAU-GO-2026-12-19-01, seção 10, achado 2. É omissão de clareza, e não de regra: o contrato do harness já resolvia a questão operacionalmente. Corrigida sem alteração de hash, porque nenhum vetor muda de valor.
 
 ---
 
@@ -328,7 +334,7 @@ Requisitos satisfeitos por esta entrada: valor com centavos não nulos (62000), 
 
 ---
 
-## 11. Os treze vetores
+## 11. Os quinze vetores, correspondentes a treze casos
 
 | Vetor | Caso | Entrada (resumo) | O que se exige |
 |---|---|---|---|
@@ -345,6 +351,10 @@ Requisitos satisfeitos por esta entrada: valor com centavos não nulos (62000), 
 | **V11** | Merkle com uma folha | Uma folha | Duplicação aplicada |
 | **V12** | Merkle com três folhas | Três folhas | Duplicação da última, **não promoção** |
 | **V13** | Merkle com quatro folhas | Quatro folhas | Hash idêntico nas duas |
+
+**Treze casos, quinze vetores.** Os casos V05 e V08 aparecem como dois vetores cada — V05a e V05b, V08a e V08b — porque o que se verifica neles é uma **relação entre duas entradas** (mesmo hash no primeiro, hashes distintos no segundo), e não o hash de uma entrada isolada. A contagem de treze casos do Roteiro e a de quinze vetores deste ensaio descrevem a mesma coisa, e a nomenclatura é o que difere. Não é divergência de contrato.
+
+> **Nota de revisão 1.0.1 — a contagem.** Registra-se o achado de LAU-GO-2026-12-19-01, seção 10, achado 1. A redação original desta seção dizia "os treze vetores" e listava treze linhas em que V05 e V08 já apareciam como pares, o que dava quinze entradas. Sugere-se que a condição 3 do Roteiro passe a dizer "quinze vetores correspondentes a treze casos", para que a contagem não precise ser reconciliada por quem lê.
 
 ---
 
@@ -377,4 +387,4 @@ Se duas implementações divergirem, aplica-se o §8 do Roteiro do Ensaio: ident
 
 ---
 
-**Fim da especificação. Versão BASE3-CANON-1.0, congelada em 19 de dezembro de 2026.**
+**Fim da especificação. Versão BASE3-CANON-1.0, revisão editorial 1.0.1, congelada em 19 de dezembro de 2026.**
